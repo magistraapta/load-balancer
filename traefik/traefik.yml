@@ -1,0 +1,17 @@
+api:
+  dashboard: true
+  insecure: true     # OK for local dev — exposes dashboard directly on :8080, no auth.
+                      # Do NOT use insecure:true if this ever gets exposed beyond localhost.
+ 
+log:
+  level: INFO
+ 
+entryPoints:
+  web:
+    address: ":80"
+ 
+providers:
+  docker:
+    exposedByDefault: false   # only expose containers with traefik.enable=true
+    network: web              # the docker network Traefik + app share
+ 

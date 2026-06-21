@@ -1,0 +1,14 @@
+# Traefik static configuration
+
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    exposedByDefault: false
+    network: load-balancer
+
+api:
+  dashboard: true
+  insecure: true   # dashboard served on :8080 — fine for local dev only

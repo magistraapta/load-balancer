@@ -1,0 +1,54 @@
+services:
+  server:
+    build:
+      context: .
+    env_file:
+      - .env.docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.my-app.rule=Host(`localhost`)"   # <-- change if needed
+      - "traefik.http.routers.my-app.entrypoints=web"
+      - "traefik.http.services.my-app.loadbalancer.server.port=8080"   # <-- your app's container port
+      - "traefik.http.services.my-app.loadbalancer.healthcheck.path=/health"
+      - "traefik.http.services.my-app.loadbalancer.healthcheck.interval=10s"
+    networks:
+      - load-balancer
+
+  traefik:
+    image: traefik:v3.7
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./traefik.yml:/etc/traefik/traefik.yml
+    networks:
+      - load-balancer
+
+  postgres:
+    image: postgres:16
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
+    env_file:
+      - .env.docker
+    ports:
+      - "5432:5432"
+    restart: "always"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - load-balancer
+
+volumes:
+  postgresql_data:
+
+networks:
+  load-balancer:
+    driver: bridge
