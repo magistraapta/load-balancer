@@ -6,15 +6,15 @@ import (
 	"load-balancer-backend/app/facades"
 )
 
-type M20260613080907AddPost struct{}
+type M20260613084353AddPost struct{}
 
 // Signature The unique signature for the migration.
-func (r *M20260613080907AddPost) Signature() string {
-	return "20260613080907_add post"
+func (r *M20260613084353AddPost) Signature() string {
+	return "20260613084353_add_post"
 }
 
 // Up Run the migrations.
-func (r *M20260613080907AddPost) Up() error {
+func (r *M20260613084353AddPost) Up() error {
 	if facades.Schema().HasTable("posts") {
 		return nil
 	}
@@ -32,6 +32,6 @@ func (r *M20260613080907AddPost) Up() error {
 }
 
 // Down Reverse the migrations.
-func (r *M20260613080907AddPost) Down() error {
+func (r *M20260613084353AddPost) Down() error {
 	return facades.Schema().DropIfExists("posts")
 }

@@ -1,32 +1,55 @@
 package feature
 
 import (
+	"load-balancer-backend/app/facades"
+	"load-balancer-backend/tests"
 	"testing"
+	"github.com/goravel/framework/support/http"
+
 
 	"github.com/stretchr/testify/suite"
-	
-	"load-balancer-backend/tests"
 )
 
-type UserTestSuite struct {
+type HttpClientUserTestSuite struct {
 	suite.Suite
 	tests.TestCase
 }
 
-func TestUserTestSuite(t *testing.T) {
-	suite.Run(t, new(UserTestSuite))
+func TestHttpClientserTestSuite(t *testing.T) {
+	suite.Run(t, &HttpClientUserTestSuite{})
 }
 
-// SetupTest will run before each test in the suite.
-func (s *UserTestSuite) SetupTest() {
-
-	
+func (s *HttpClientUserTestSuite) SetupTest() {
+	s.RefreshDatabase()
 }
 
-// TearDownTest will run after each test in the suite.
-func (s *UserTestSuite) TearDownTest() {
+func (s *HttpClientUserTestSuite) TearDownTest() {}
+
+
+func (s *HttpClientUserTestSuite) TestIndex() {
+	response, err := facades.Http().BaseUrl("http://localhost:3000").Get("/users")
+	s.Require().NoError(err)
+	s.Equal(200, response.Status())
 }
 
-func (s *UserTestSuite) TestIndex() {
-	// TODO
+func (s *HttpClientUserTestSuite) TestCreateUser() {
+	var createdUser struct {
+		Data struct {
+			Username string
+			Email string
+			Password string
+		}
+	}
+
+	body, err := http.NewBody().SetField("username", "alice").SetField("email", "alice@email.com").SetField("password", "user123").Build()
+	s.Require().NoError(err)
+
+	resp, err := s.Http(s.T()).WithHeader("Content-Type", body.ContentType()).Post("http://localhost:3000/users", body.Reader())
+
+	s.Require().NoError(err)
+	resp.AssertSuccessful()
+
+	s.NoError(resp.Bind(&createdUser))
+	s.Equal("alice", createdUser.Data.Username)
+	s.Equal("alice@email.com", createdUser.Data.Email)
 }
