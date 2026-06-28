@@ -11,7 +11,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.my-app.rule=Host(`localhost`)"   # <-- change if needed
       - "traefik.http.routers.my-app.entrypoints=web"
-      - "traefik.http.services.my-app.loadbalancer.server.port=8080"   # <-- your app's container port
+      - "traefik.http.services.my-app.loadbalancer.server.port=3000"   # <-- your app's container port
       - "traefik.http.services.my-app.loadbalancer.healthcheck.path=/health"
       - "traefik.http.services.my-app.loadbalancer.healthcheck.interval=10s"
     networks:

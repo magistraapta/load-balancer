@@ -19,6 +19,12 @@ func Web() {
 
 	facades.Route().Static("public", "./public")
 
+	facades.Route().Get("/health", func(ctx http.Context) http.Response {
+		return ctx.Response().Json(http.StatusOK, map[string]any{
+			"status": "ok",
+		})
+	})
+
 	authController := controllers.NewAuthController(facades.Orm())
 	facades.Route().Post("/auth/login", authController.Login)
 	facades.Route().Post("/auth/register", authController.Register)
